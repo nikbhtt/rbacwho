@@ -1,0 +1,46 @@
+# Made-up export: kubectl get roles,rolebindings -A -o yaml (trimmed), several documents
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: app-config-reader, namespace: payments}
+rules:
+  - {apiGroups: [""], resources: [configmaps], verbs: [get, list]}
+  - {apiGroups: [""], resources: [secrets], resourceNames: [payments-db-credentials], verbs: [get]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: payments-api, namespace: payments}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: app-config-reader}
+subjects:
+  - {kind: ServiceAccount, name: payments-api}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: everything, namespace: staging}
+rules:
+  - {apiGroups: ["*"], resources: ["*"], verbs: ["*"]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: default-sa-everything, namespace: staging}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: everything}
+subjects:
+  - {kind: ServiceAccount, name: default, namespace: staging}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: support-debug, namespace: payments}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: support-debug}
+subjects:
+  - {kind: Group, name: support-l2}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: dev-admin, namespace: payments}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: cluster-admin}
+subjects:
+  - {kind: User, name: contractor-ravi@shopfront.example}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: not-rbac, namespace: payments}
+data: {a: b}

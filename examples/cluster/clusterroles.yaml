@@ -1,0 +1,110 @@
+# Made-up export of a small cluster: kubectl get clusterroles,clusterrolebindings -o yaml (trimmed)
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata: {name: cluster-admin}
+    rules:
+      - {apiGroups: ["*"], resources: ["*"], verbs: ["*"]}
+      - {nonResourceURLs: ["*"], verbs: ["*"]}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata: {name: view}
+    aggregationRule:
+      clusterRoleSelectors:
+        - matchLabels: {rbac.example.com/aggregate-to-view: "true"}
+    rules: []
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata:
+      name: view-core
+      labels: {rbac.example.com/aggregate-to-view: "true"}
+    rules:
+      - {apiGroups: [""], resources: [pods, services, configmaps, endpoints], verbs: [get, list, watch]}
+      - {apiGroups: [apps], resources: [deployments, replicasets], verbs: [get, list, watch]}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata:
+      name: view-crds
+      labels: {rbac.example.com/aggregate-to-view: "true"}
+    rules:
+      - {apiGroups: [monitoring.example.com], resources: ["*"], verbs: [get, list]}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata: {name: monitoring-agent}
+    rules:
+      - {apiGroups: [""], resources: [nodes, nodes/metrics, nodes/proxy, pods], verbs: [get, list, watch]}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata: {name: ci-deployer}
+    rules:
+      - {apiGroups: [apps], resources: [deployments], verbs: [get, list, create, update, patch]}
+      - {apiGroups: [""], resources: [secrets], verbs: [get, list]}
+      - {apiGroups: [rbac.authorization.k8s.io], resources: [rolebindings], verbs: [create, update]}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata: {name: support-debug}
+    rules:
+      - {apiGroups: [""], resources: [pods, pods/log], verbs: [get, list]}
+      - {apiGroups: [""], resources: [pods/exec], verbs: [create]}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata: {name: platform-ops}
+    rules:
+      - {apiGroups: ["*"], resources: ["*"], verbs: [get, list, watch]}
+      - {apiGroups: [rbac.authorization.k8s.io], resources: [clusterroles], verbs: [bind, escalate]}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata: {name: old-batch-runner}
+    rules:
+      - {apiGroups: [batch], resources: [jobs], verbs: ["*"]}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata: {name: system:node}
+    rules:
+      - {apiGroups: [""], resources: [secrets, configmaps], verbs: [get, list, watch]}
+
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata: {name: cluster-admin-sre}
+    roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: cluster-admin}
+    subjects:
+      - {kind: Group, name: sre-oncall}
+      - {kind: User, name: priya@shopfront.example}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata: {name: everyone-can-view}
+    roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+    subjects:
+      - {kind: Group, name: system:authenticated}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata: {name: monitoring}
+    roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: monitoring-agent}
+    subjects:
+      - {kind: ServiceAccount, name: node-exporter, namespace: monitoring}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata: {name: ci-deployer}
+    roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: ci-deployer}
+    subjects:
+      - {kind: ServiceAccount, name: gitlab-runner, namespace: ci}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata: {name: platform-ops}
+    roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: platform-ops}
+    subjects:
+      - {kind: Group, name: platform-team}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata: {name: system:node}
+    roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: system:node}
+    subjects:
+      - {kind: Group, name: system:nodes}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata: {name: legacy-reporting}
+    roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: reporting-reader}
+    subjects:
+      - {kind: ServiceAccount, name: reports, namespace: analytics}
