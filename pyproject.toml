@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rbacwho"
+version = "0.1.0"
+description = "Audit exported Kubernetes RBAC: cluster-admin grants, wildcards, secret access, escalation paths, and who can do what"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+rbacwho = "rbacwho.cli:main"
+
+[tool.setuptools]
+packages = ["rbacwho"]
