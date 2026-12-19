@@ -1,0 +1,24 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Audit the example cluster (it has planted problems, so exit code 1 is expected)
+        run: |
+          set +e
+          rbacwho audit examples/cluster -o out
+          code=$?
+          set -e
+          test "$code" -eq 1
+          python -c "import json; c=json.load(open('out/findings.json'))['counts']; assert c=={'critical':8,'high':6,'medium':4,'low':2}, c; print(c)"
+          rbacwho who-can get secrets -n payments examples/cluster
